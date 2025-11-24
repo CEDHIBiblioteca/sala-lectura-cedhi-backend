@@ -45,6 +45,11 @@ app.use("/api/usuarios", usuariosRoutes);
 
 app.use("/api/estadisticas", statisticsRoutes);
 
+// RUTA DE HEALTHCHECK 
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "OK" });
+});
+
 // SINCRONIZACION DE BASE DE DATOS
 
 sequelize
