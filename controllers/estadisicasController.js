@@ -2,7 +2,7 @@
 const Prestamo = require('../models/prestamosModel');
 const Libro = require('../models/libroModel');
 const Usuario_cedhi = require('../models/usuarioModel');
-const {Op,fn,col} = require('sequelize');
+const { Op, fn, col } = require('sequelize');
 const sequelize = require('../config/db');
 const { QueryTypes } = require('sequelize');
 
@@ -17,7 +17,7 @@ const estadisticaLibros = async (req, res) => {
 
         const estadisticas = await Prestamo.findAll({
             attributes: [
-                [sequelize .col('libro.titulo'), 'titulo'],
+                [sequelize.col('libro.titulo'), 'titulo'],
                 [sequelize.fn('COUNT', sequelize.col('Prestamo.id_prestamo')), 'total_prestamos']
             ],
             include: [
@@ -35,8 +35,8 @@ const estadisticaLibros = async (req, res) => {
             group: ['libro.titulo', 'usuario_cedhi.codigo', 'usuario_cedhi.nombres', 'usuario_cedhi.email'],
             order: [[sequelize.fn('COUNT', sequelize.col('Prestamo.id_prestamo')), 'DESC']]
         });
-        
-        
+
+
 
         res.status(200).json({ estadisticas });
     } catch (error) {
@@ -53,13 +53,13 @@ const estadisticaUsuarios = async (req, res) => {
     try {
         console.log("ESTADÍSTICAS DE USUARIOS");
 
-        
+
         const fechaLimite = new Date();
         fechaLimite.setMonth(fechaLimite.getMonth() - 6);
 
         const estadisticas = await Prestamo.findAll({
             attributes: [
-                [sequelize .col('usuario_cedhi.nombres'), 'nombres'],
+                [sequelize.col('usuario_cedhi.nombres'), 'nombres'],
                 [sequelize.fn('COUNT', sequelize.col('Prestamo.id_prestamo')), 'total_prestamos']
             ],
             include: [
@@ -77,7 +77,7 @@ const estadisticaUsuarios = async (req, res) => {
             group: ['usuario_cedhi.codigo', 'usuario_cedhi.nombres', 'usuario_cedhi.email'],
             order: [[sequelize.fn('COUNT', sequelize.col('Prestamo.id_prestamo')), 'DESC']]
         });
-        
+
 
         res.status(200).json({ estadisticas });
     } catch (error) {
@@ -87,19 +87,19 @@ const estadisticaUsuarios = async (req, res) => {
 };
 
 
-const getTotal = async(req,res)=>{
+const getTotal = async (req, res) => {
     try {
         const total_libros = await Libro.count();
-        console.log("TOTAL LIBROS: ",total_libros);
+        console.log("TOTAL LIBROS: ", total_libros);
         const total_usuarios = await Usuario_cedhi.count();
-        console.log("TOTAL USUARIOS: ",total_usuarios);
+        console.log("TOTAL USUARIOS: ", total_usuarios);
         res.status(200).json({
-            estadisticas:[
-            {libros: total_libros},
-            {usuarios:total_usuarios}]
+            estadisticas: [
+                { libros: total_libros },
+                { usuarios: total_usuarios }]
         })
 
-        
+
     } catch (error) {
         console.log("ERROR: ", error);
         res.status(500).json({ error: "Error en el servidor" });
@@ -110,15 +110,15 @@ const getTotal = async(req,res)=>{
 // obtiene los prestamos activos de un usuario
 
 const getActiveLoansForUser = async (req, res) => {
-  try {
-    const { email } = req.user;
-    const fecha_actual = new Date();
-    const prestamosActivos = await sequelize.query(
-      `SELECT 
+    try {
+        const { email } = req.user;
+        const fecha_actual = new Date();
+        const prestamosActivos = await sequelize.query(
+            `SELECT 
         p.fecha_devolucion_estimada,
         p.estado,
         l.titulo,
-        EXTRACT(DAY FROM (p.fecha_devolucion_estimada - :hoy)) AS dias_restantes
+        CAST(p.fecha_devolucion_estimada::date - CURRENT_DATE AS integer) AS dias_restantes
       FROM "Prestamos" p
       JOIN "Usuario_cedhis" u ON p.codigo = u.codigo
       JOIN "libros" l ON l.registro = p.registro
@@ -126,20 +126,20 @@ const getActiveLoansForUser = async (req, res) => {
         AND p.estado = 'Prestado'
       ORDER BY dias_restantes ASC;
       `,
-      {
-        replacements: { email, hoy: fecha_actual },
-        type: QueryTypes.SELECT,
-      }
-    );
-    res.status(200).json({
-      activeLoans: prestamosActivos,
-      total: prestamosActivos.length,
-    });
+            {
+                replacements: { email, hoy: fecha_actual },
+                type: QueryTypes.SELECT,
+            }
+        );
+        res.status(200).json({
+            activeLoans: prestamosActivos,
+            total: prestamosActivos.length,
+        });
 
-  } catch (error) {
-    console.error("Error al obtener préstamos activos:", error);
-    res.status(500).json({ mensaje: "Error al obtener los préstamos activos del usuario", error: error.message });
-  }
+    } catch (error) {
+        console.error("Error al obtener préstamos activos:", error);
+        res.status(500).json({ mensaje: "Error al obtener los préstamos activos del usuario", error: error.message });
+    }
 };
 module.exports = {
     estadisticaLibros,

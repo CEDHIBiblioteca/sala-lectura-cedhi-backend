@@ -5,8 +5,8 @@ const Libro = sequelize.define('libro', {
 
     registro: {
         type: DataTypes.INTEGER,
-        autoIncrement:true,
-        primaryKey:true,
+        autoIncrement: true,
+        primaryKey: true,
     },
     ubicacion_estanteria: {
         type: DataTypes.STRING,
@@ -74,11 +74,11 @@ const Libro = sequelize.define('libro', {
     },
     disponibilidad: {
         type: DataTypes.BOOLEAN,
-        allowNull:true
+        allowNull: true
     },
-    url_cover:{
-        type:DataTypes.STRING,
-        allowNull:true
+    url_cover: {
+        type: DataTypes.STRING,
+        allowNull: true
     }
 }, {
     timestamps: false,
@@ -119,7 +119,7 @@ const Libro = sequelize.define('libro', {
             if (typeof libro.num_paginas === 'string' && libro.num_paginas === '') libro.num_paginas = null;
             if (typeof libro.num_edicion === 'string') libro.num_edicion = libro.num_edicion.trim();
             if (typeof libro.ciudad === 'string') libro.ciudad = libro.ciudad.trim();
-            if (typeof libro.ano === 'string'&& libro.num_paginas === '') libro.ano = null;
+            if (typeof libro.ano === 'string' && libro.num_paginas === '') libro.ano = null;
             if (typeof libro.tabla_contenido === 'string') libro.tabla_contenido = libro.tabla_contenido.trim();
             if (typeof libro.url_cover === 'string') libro.url_cover = libro.url_cover.trim();
         }
